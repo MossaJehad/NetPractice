@@ -1,0 +1,21 @@
+#!/bin/bash
+HOST="$1"
+PORT="$2"
+
+if [ -z "$HOST" ] || [ -z "$PORT" ]; then
+  echo "Usage: $0 <host> <port>"
+  exit 1
+fi
+
+echo "Connecting to $HOST on port $PORT..."
+
+if [ "$PORT" == "80" ]; then
+    # HTTP using netcat (cleaner than telnet)
+    printf "GET / HTTP/1.1\r\nHost: $HOST\r\nConnection: close\r\n\r\n" | nc "$HOST" "$PORT"
+elif [ "$PORT" == "443" ]; then
+    # HTTPS using openssl (fixed the -verify option)
+    printf "GET / HTTP/1.1\r\nHost: $HOST\r\nConnection: close\r\n\r\n" | openssl s_client -connect "$HOST:$PORT" -verify_return_error -quiet
+else
+    # For other ports, use netcat
+    printf "GET / HTTP/1.1\r\nHost: $HOST\r\nConnection: close\r\n\r\n" | nc "$HOST" "$PORT"
+fi

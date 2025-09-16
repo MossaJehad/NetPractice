@@ -1,0 +1,47 @@
+#!/bin/bash
+
+# Ask for recipient email and user ID
+read -p "Enter recipient email: " recipient
+read -p "Enter user ID: " user_id
+
+# Your Gmail address
+GMAIL_USER="moosa.jehad65@gmail.com"
+
+# Show a note to the user before asking for the App Password
+echo "NOTE: This is the sender's app password. Do NOT type your personal email here."
+
+# Ask for the Gmail App Password (silent input)
+read -s -p "Enter Gmail App Password: " GMAIL_APP_PASSWORD
+echo ""  # new line after silent input
+
+# Base64 encode for AUTH LOGIN
+GMAIL_USER_B64=$(echo -ne "$GMAIL_USER" | base64)
+GMAIL_PASS_B64=$(echo -ne "$GMAIL_APP_PASSWORD" | base64)
+
+(
+sleep 2
+echo "EHLO myhost"
+sleep 1
+echo "AUTH LOGIN"
+sleep 1
+echo "$GMAIL_USER_B64"
+sleep 1
+echo "$GMAIL_PASS_B64"
+sleep 1
+echo "MAIL FROM:<$GMAIL_USER>"
+sleep 1
+echo "RCPT TO:<$recipient>"
+sleep 1
+echo "DATA"
+sleep 1
+echo "From: $GMAIL_USER"
+echo "To: $recipient"
+echo "Subject: Test Email"
+echo ""
+echo "Here is your link: my.great.url:port/mylink/?user=$user_id"
+echo "."
+sleep 1
+echo "QUIT"
+) | openssl s_client -crlf -quiet -connect smtp.gmail.com:465
+
+echo "Email sent to $recipient with user ID $user_id."

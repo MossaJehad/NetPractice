@@ -1,0 +1,19 @@
+#!/bin/bash
+
+# Usage: ./curl example.com 80
+# Arguments: $1 = host
+
+HOST="$1"
+
+if [ -z "$HOST" ] ; then
+  echo "Usage: $0 <host>"
+  exit 1
+fi
+
+echo "Connecting to $HOST..."
+
+# Send HTTP request using telnet
+
+curl "$HOST" <<EOF
+
+EOF
